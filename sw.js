@@ -1,4 +1,4 @@
-const CACHE_NAME = 'club-otonal-v9';
+const CACHE_NAME = 'club-otonal-v10';
 const urlsToCache = [
   './',
   './index.html',
@@ -47,21 +47,32 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
+  // 1. NETWORK FIRST para index.html y toda la carpeta /textos/
+  if (
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('index.html') ||
+    url.pathname.includes('/textos/')
+  ) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' }) // Ignora la caché HTTP del navegador
         .then(networkResponse => {
           if (networkResponse && networkResponse.status === 200) {
             const copia = networkResponse.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copia));
+            // Guarda la versión nueva en caché por si luego se quedan sin internet
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
           }
           return networkResponse;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => {
+          // Si no hay conexión, devuelve lo último guardado
+          return caches.match(event.request, { ignoreSearch: true });
+        })
     );
     return;
   }
 
+  // 2. CACHE FIRST para imágenes y PDFs pesados (ahorra datos y carga rápido)
   event.respondWith(
     caches.match(event.request).then(cachedResponse => {
       return cachedResponse || fetch(event.request);
