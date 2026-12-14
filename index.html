@@ -735,6 +735,19 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function abrirModalSalida() {
+            const modal = document.getElementById('modalSalida');
+            if (!modal) return;
+            const textoModal = modal.querySelector('.modal-salida-texto');
+            const btnSalir = modal.querySelector('.btn-modal-salir');
+            const btnCancelar = modal.querySelector('.btn-modal-cancelar');
+
+            if (textoModal) textoModal.textContent = '¿Deseas salir de la aplicación?';
+            if (btnSalir) btnSalir.style.display = 'block';
+            if (btnCancelar) btnCancelar.textContent = 'Seguir en la App';
+            modal.style.display = 'flex';
+        }
+
         window.addEventListener('popstate', function () {
             if (estadoActual === 'visor') {
                 cerrarVisorImagen();
@@ -748,7 +761,7 @@
 
             if (estadoActual === 'menu') {
                 history.pushState({ vista: 'menu' }, '');
-                document.getElementById('modalSalida').style.display = 'flex';
+                abrirModalSalida();
             }
         });
 
@@ -757,11 +770,24 @@
         }
 
         function confirmarSalida() {
-            document.getElementById('modalSalida').style.display = 'none';
+            const modal = document.getElementById('modalSalida');
+            const textoModal = modal ? modal.querySelector('.modal-salida-texto') : null;
+            const btnSalir = modal ? modal.querySelector('.btn-modal-salir') : null;
+            const btnCancelar = modal ? modal.querySelector('.btn-modal-cancelar') : null;
+
             try {
                 window.close();
             } catch (e) {}
-            history.go(-10);
+
+            if (textoModal) {
+                textoModal.innerHTML = 'Tu navegador no permite cerrar la ventana automáticamente.<br><br>Usa el botón <strong>Atrás</strong> o <strong>Inicio</strong> de tu teléfono, o desliza la app desde recientes para cerrarla.';
+            }
+            if (btnSalir) {
+                btnSalir.style.display = 'none';
+            }
+            if (btnCancelar) {
+                btnCancelar.textContent = 'Entendido, seguir aquí';
+            }
         }
 
         async function pedirPermisoVersiculo() {
