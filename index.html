@@ -260,7 +260,7 @@
 
         .content-box {
             margin-top: 10px;
-            padding: 20px;
+            padding: 16px;
             background: #fdfbf7;
             border-radius: 14px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
@@ -285,6 +285,65 @@
             margin-bottom: 20px;
             width: 100%;
             box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+
+        .btn-album-navideno {
+            background: linear-gradient(135deg, #bc6c25, #dda15e);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 10px rgba(188, 108, 37, 0.25);
+        }
+
+        .filtros-album {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filtro-btn {
+            background-color: #ffffff;
+            color: #2c3e50;
+            border: 1px solid #d4c4b5;
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filtro-btn.activo {
+            background-color: #2c3e50;
+            color: #ffffff;
+            border-color: #2c3e50;
+        }
+
+        .resumen-album {
+            font-size: 14px;
+            color: #555555;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .btn-ver-mas {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 16px;
+            box-shadow: 0 3px 8px rgba(39, 174, 96, 0.25);
         }
 
         .media-grid {
@@ -541,6 +600,12 @@
         let estadoActual = 'inicio';
         let eventoInstalacion = null;
 
+        // Estado del álbum Compartir Navideño
+        const LOTE_FOTOS = 20;
+        let filtroNavidenoActual = 'todas';
+        let cantidadMostradaNavideno = LOTE_FOTOS;
+        let fotosNavidenoFiltradas = [];
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('sw.js', { scope: '/Club-Oto-al-app/' });
@@ -660,6 +725,169 @@
             ]
         };
 
+        const carpetasCompartirNavideno = [
+            {
+                carpeta: "a_comer_pues",
+                titulo: "A comer pues",
+                total: 18,
+                archivoFn: (n) => `a_comer_pues_(${n}).JPG`
+            },
+            {
+                carpeta: "alabando",
+                titulo: "Alabando",
+                total: 31,
+                archivoFn: (n) => n === 31 ? `alabando (31).jpg` : `alabando (${n}).JPG`
+            },
+            {
+                carpeta: "especiales",
+                titulo: "Especiales",
+                total: 9,
+                archivoFn: (n) => `especiales (${n}).JPG`
+            },
+            {
+                carpeta: "gaitas",
+                titulo: "Gaitas",
+                total: 10,
+                archivoFn: (n) => `gaitas (${n}).JPG`
+            },
+            {
+                carpeta: "la_bienvenida",
+                titulo: "La bienvenida",
+                total: 8,
+                archivoFn: (n) => `la_bienvenida (${n}).JPG`
+            },
+            {
+                carpeta: "mesas_llenas",
+                titulo: "Mesas llenas",
+                total: 6,
+                archivoFn: (n) => `mesas_llenas (${n}).JPG`
+            },
+            {
+                carpeta: "oracion_por_el_ministerio",
+                titulo: "Oración por el ministerio",
+                total: 1,
+                archivoFn: () => `oracion_por_el_ministerio.JPG`
+            },
+            {
+                carpeta: "otras",
+                titulo: "Otras",
+                total: 3,
+                archivoFn: (n) => `otras (${n}).JPG`
+            },
+            {
+                carpeta: "plato_navideno",
+                titulo: "Plato navideño",
+                total: 3,
+                archivoFn: (n) => `plato_navideno (${n}).JPG`
+            },
+            {
+                carpeta: "posando_paraban",
+                titulo: "Posando paraban",
+                total: 27,
+                archivoFn: (n) => `posando_paraban (${n}).JPG`
+            },
+            {
+                carpeta: "preparando_el_plato",
+                titulo: "Preparando el plato",
+                total: 14,
+                archivoFn: (n) => `preparando_el_plato (${n}).jpg`
+            },
+            {
+                carpeta: "sirviendo",
+                titulo: "Sirviendo",
+                total: 18,
+                archivoFn: (n) => `sirviendo (${n}).JPG`
+            }
+        ];
+
+        function construirListaNavideno(filtro = 'todas') {
+            const lista = [];
+            carpetasCompartirNavideno.forEach(grupo => {
+                if (filtro !== 'todas' && filtro !== grupo.carpeta) return;
+                for (let i = 1; i <= grupo.total; i++) {
+                    const nombreArchivo = grupo.archivoFn(i);
+                    lista.push({
+                        titulo: grupo.total === 1 ? grupo.titulo : `${grupo.titulo} (${i})`,
+                        ruta: `multimedia/imagenes/Compartir_Navideño/${grupo.carpeta}/${nombreArchivo}`
+                    });
+                }
+            });
+            return lista;
+        }
+
+        function abrirAlbumNavideno(filtro = 'todas') {
+            detenerTodoMultimedia();
+            const menu = document.getElementById('menuPrincipal');
+            const caja = document.getElementById('resultado');
+            const btnVolver = document.getElementById('btnVolver');
+
+            menu.style.display = 'none';
+            caja.style.display = 'block';
+            btnVolver.style.display = 'block';
+
+            if (estadoActual !== 'seccion') {
+                estadoActual = 'seccion';
+                history.pushState({ vista: 'seccion' }, '');
+            }
+
+            filtroNavidenoActual = filtro;
+            cantidadMostradaNavideno = LOTE_FOTOS;
+            fotosNavidenoFiltradas = construirListaNavideno(filtro);
+
+            renderizarAlbumNavideno();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderizarAlbumNavideno() {
+            const caja = document.getElementById('resultado');
+            const totalFotos = fotosNavidenoFiltradas.length;
+            const visibles = fotosNavidenoFiltradas.slice(0, cantidadMostradaNavideno);
+            const restantes = totalFotos - visibles.length;
+
+            let botonesFiltro = `
+                <button class="filtro-btn ${filtroNavidenoActual === 'todas' ? 'activo' : ''}" onclick="abrirAlbumNavideno('todas')">
+                    Todas (${construirListaNavideno('todas').length})
+                </button>
+            `;
+
+            carpetasCompartirNavideno.forEach(grupo => {
+                const activo = filtroNavidenoActual === grupo.carpeta ? 'activo' : '';
+                botonesFiltro += `
+                    <button class="filtro-btn ${activo}" onclick="abrirAlbumNavideno('${grupo.carpeta}')">
+                        ${grupo.titulo} (${grupo.total})
+                    </button>
+                `;
+            });
+
+            let tarjetasHtml = '';
+            visibles.forEach(foto => {
+                tarjetasHtml += `
+                    <div class="media-card">
+                        <h4>${foto.titulo}</h4>
+                        <img src="${foto.ruta}" alt="${foto.titulo}" class="thumb-galeria" loading="lazy" onclick="abrirVisorImagen('${foto.ruta}')">
+                        <div class="tag-ampliar">🔍 Toca la imagen para ampliar</div>
+                    </div>
+                `;
+            });
+
+            const btnVerMasHtml = restantes > 0
+                ? `<button class="btn-ver-mas" onclick="cargarMasFotosNavideno()">➕ Ver más fotos (quedan ${restantes})</button>`
+                : '';
+
+            caja.innerHTML = `
+                <h3 style="margin: 0 0 10px 0; color: #2c3e50;">🎄 Álbum: Compartir Navideño</h3>
+                <div class="filtros-album">${botonesFiltro}</div>
+                <div class="resumen-album">Mostrando ${visibles.length} de ${totalFotos} fotos</div>
+                <div class="media-grid">${tarjetasHtml}</div>
+                ${btnVerMasHtml}
+            `;
+        }
+
+        function cargarMasFotosNavideno() {
+            cantidadMostradaNavideno += LOTE_FOTOS;
+            renderizarAlbumNavideno();
+        }
+
         function cargarSeccion(tipo) {
             detenerTodoMultimedia();
             const menu = document.getElementById('menuPrincipal');
@@ -673,7 +901,17 @@
             estadoActual = 'seccion';
             history.pushState({ vista: 'seccion' }, '');
 
-            let html = `<div class="media-grid">`;
+            let html = '';
+
+            if (tipo === 'imagenes') {
+                html += `
+                    <button class="btn-album-navideno" onclick="abrirAlbumNavideno('todas')">
+                        🎄 Ver Álbum Compartir Navideño (189 fotos)
+                    </button>
+                `;
+            }
+
+            html += `<div class="media-grid">`;
 
             if (tipo === 'audios') {
                 datosMultimedia.audios.forEach(item => {
