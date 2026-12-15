@@ -287,18 +287,19 @@
             box-shadow: 0 3px 6px rgba(0,0,0,0.15);
         }
 
-        .btn-album-navideno {
-            background: linear-gradient(135deg, #bc6c25, #dda15e);
+        .btn-album {
+            background: linear-gradient(135deg, #1f618d, #2980b9);
             color: #ffffff;
             border: none;
             border-radius: 12px;
-            padding: 14px 16px;
+            padding: 15px 16px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
             width: 100%;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 10px rgba(188, 108, 37, 0.25);
+            margin-bottom: 12px;
+            box-shadow: 0 4px 10px rgba(31, 97, 141, 0.28);
+            text-align: center;
         }
 
         .filtros-album {
@@ -710,10 +711,7 @@
                 { nombre: "Ven Espíritu", archivo: "Barak - Ven Espíritu Santo (Video Lyric) (320).mp3" },
                 { nombre: "Bienvenido Espíritu Santo", archivo: "Bienvenido Espíritu Santo Miel San Marcos  Letra. (320).mp3" }
             ],
-            imagenes: [
-                { nombre: "Club Otoñal", archivo: "banner.jpeg" },
-                { nombre: "Club Otoñal", archivo: "Icono.jpeg" }
-            ],
+            imagenes: [],
             videos: [
                 { nombre: "Nos Mintieron", archivo: "Nos Mintieron.mp4" },
                 { nombre: "Explico Registro", archivo: "Explico Registro.mp4" }
@@ -725,12 +723,57 @@
             ]
         };
 
+        const fotosRecuerdo = [
+            {
+                titulo: "Recuerdo 1",
+                ruta: "multimedia/imagenes/fotos_de_recuerdo/banner.jpeg"
+            },
+            {
+                titulo: "Recuerdo 2",
+                ruta: "multimedia/imagenes/fotos_de_recuerdo/Icono.jpeg"
+            }
+        ];
+
+        function abrirAlbumRecuerdo() {
+            detenerTodoMultimedia();
+            const menu = document.getElementById('menuPrincipal');
+            const caja = document.getElementById('resultado');
+            const btnVolver = document.getElementById('btnVolver');
+
+            menu.style.display = 'none';
+            caja.style.display = 'block';
+            btnVolver.style.display = 'block';
+
+            if (estadoActual !== 'seccion') {
+                estadoActual = 'seccion';
+                history.pushState({ vista: 'seccion' }, '');
+            }
+
+            let tarjetasHtml = '';
+            fotosRecuerdo.forEach(foto => {
+                tarjetasHtml += `
+                    <div class="media-card">
+                        <h4>${foto.titulo}</h4>
+                        <img src="${foto.ruta}" alt="${foto.titulo}" class="thumb-galeria" loading="lazy" onclick="abrirVisorImagen('${foto.ruta}')">
+                        <div class="tag-ampliar">🔍 Toca la imagen para ampliar</div>
+                    </div>
+                `;
+            });
+
+            caja.innerHTML = `
+                <h3 style="margin: 0 0 10px 0; color: #2c3e50;">📸 Álbum: Fotos de recuerdo</h3>
+                <div class="resumen-album">Mostrando ${fotosRecuerdo.length} fotos</div>
+                <div class="media-grid">${tarjetasHtml}</div>
+            `;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         const carpetasCompartirNavideno = [
             {
                 carpeta: "a_comer_pues",
                 titulo: "A comer pues",
                 total: 18,
-                archivoFn: (n) => `a_comer_pues_(${n}).JPG`
+                archivoFn: (n) => `a_comer_pues (${n}).JPG`
             },
             {
                 carpeta: "alabando",
@@ -905,8 +948,11 @@
 
             if (tipo === 'imagenes') {
                 html += `
-                    <button class="btn-album-navideno" onclick="abrirAlbumNavideno('todas')">
+                    <button class="btn-album" onclick="abrirAlbumNavideno('todas')">
                         🎄 Ver Álbum Compartir Navideño (189 fotos)
+                    </button>
+                    <button class="btn-album" onclick="abrirAlbumRecuerdo()">
+                        📸 Ver Álbum Fotos de Recuerdo (${fotosRecuerdo.length} fotos)
                     </button>
                 `;
             }
