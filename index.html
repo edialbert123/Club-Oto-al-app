@@ -5,9 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Club Otoñal</title>
     <link rel="manifest" href="manifest.json">
-    
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            try {
+                await OneSignal.init({
+                    appId: "01b3d5eb-72d8-44d2-b8da-c61986cbe26a",
+                    allowLocalhostAsSecureOrigin: true
+                });
+
+                OneSignal.User.PushSubscription.addEventListener("change", function(event) {
+                    const divEstado = document.getElementById('estadoVersiculo');
+                    const subId = event.current?.id || OneSignal.User.PushSubscription.id;
+                    const subToken = event.current?.token || OneSignal.User.PushSubscription.token;
+                    if (divEstado && (subId || subToken)) {
+                        divEstado.style.display = 'block';
+                        divEstado.style.fontSize = '13px';
+                        divEstado.style.marginTop = '8px';
+                        divEstado.style.color = '#27ae60';
+                        divEstado.textContent = subId
+                            ? 'Listo. Suscrito ID: ' + subId.slice(0, 8) + '...'
+                            : 'Listo. Token activo.';
+                    }
+                });
+            } catch (err) {
+                console.error("OneSignal init error:", err);
+            }
+        });
+    </script>
     <style>
-        /* Ocultar insignia y marcos flotantes */
         iframe[src*="netlify"], div[class*="netlify-badge"], a[href*="netlify.com"] {
             display: none !important;
             visibility: hidden !important;
@@ -26,7 +53,7 @@
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            width: 100vw;
+            width: 100%;
             display: flex;
             justify-content: center;
             align-items: flex-start;
@@ -34,17 +61,12 @@
 
         .container {
             width: 100%;
+            max-width: 540px;
             min-height: 100vh;
             background: #ffffff;
             padding: 16px;
-            border-radius: 0;
-            box-shadow: none;
-            border: none;
         }
 
-        /* ----------------------------------------------------
-           1. PANTALLA DE BIENVENIDA (SPLASH SCREEN)
-        ---------------------------------------------------- */
         .welcome-screen {
             display: flex;
             flex-direction: column;
@@ -56,60 +78,102 @@
         }
 
         .welcome-logo {
-            width: 130px;
-            height: 130px;
+            width: 120px;
+            height: 120px;
             border-radius: 50%;
             object-fit: cover;
             border: 4px solid #bc6c25;
             box-shadow: 0 6px 16px rgba(0,0,0,0.15);
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .welcome-title {
-            font-size: 28px;
+            font-size: 26px;
             color: #2c3e50;
-            margin: 10px 0 5px 0;
+            margin: 5px 0;
             font-weight: bold;
         }
 
         .welcome-subtitle {
-            font-size: 16px;
+            font-size: 15px;
             color: #bc6c25;
             font-weight: 600;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .welcome-text {
-            font-size: 15px;
+            font-size: 14px;
             color: #555555;
-            line-height: 1.6;
+            line-height: 1.5;
             max-width: 320px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
+        }
+
+        .btn-instalar-app {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 15px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+            width: 100%;
+            max-width: 280px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
         .btn-ingresar {
             background: linear-gradient(135deg, #bc6c25, #dda15e);
             color: white;
             border: none;
-            padding: 16px 32px;
-            font-size: 17px;
+            padding: 15px 24px;
+            font-size: 16px;
             font-weight: bold;
             border-radius: 30px;
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(188, 108, 37, 0.3);
-            transition: transform 0.2s, background 0.2s;
             width: 100%;
             max-width: 280px;
+            margin-bottom: 12px;
         }
 
-        .btn-ingresar:hover {
-            transform: translateY(-2px);
-            background: linear-gradient(135deg, #a45a1d, #c68e4c);
+        .btn-versiculo {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #ffffff;
+            border: none;
+            border-bottom: 3px solid #bc6c25;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.25);
+            width: 100%;
+            max-width: 280px;
+            margin-bottom: 10px;
         }
 
-        /* ----------------------------------------------------
-           2. VISTA PRINCIPAL (BANNER Y MENÚ)
-        ---------------------------------------------------- */
+        .estado-versiculo {
+            display: none;
+        }
+
+        .nota-ayuda {
+            font-size: 13px;
+            color: #7f8c8d;
+            background: #fdfbf7;
+            border: 1px dashed #dcd1c4;
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 310px;
+            line-height: 1.4;
+        }
+
         .banner-header {
             display: flex;
             align-items: center;
@@ -124,12 +188,9 @@
         }
 
         .logo-container {
-            position: relative;
-            z-index: 2;
             width: 75px;
             height: 75px;
             min-width: 75px;
-            max-width: 75px;
             border-radius: 50%;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
             border: 3px solid #ffffff;
@@ -144,14 +205,6 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-        }
-
-        .header-texts {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
         }
 
         .header-texts h1 {
@@ -180,7 +233,7 @@
             background: linear-gradient(135deg, #2c3e50, #34495e);
             color: white;
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 16px 12px;
             font-size: 15px;
             font-weight: bold;
@@ -190,24 +243,24 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            min-height: 90px;
-            box-shadow: 0 3px 8px rgba(29, 53, 87, 0.2);
-            transition: transform 0.2s, background 0.2s;
-            text-decoration: none;
+            min-height: 105px;
+            box-shadow: 0 4px 10px rgba(29, 53, 87, 0.25);
             text-align: center;
+            border-bottom: 4px solid #bc6c25;
         }
 
-        .menu-btn:hover {
-            transform: translateY(-2px);
-            background: linear-gradient(135deg, #1d3557, #14213d);
+        .menu-btn .btn-indicador {
+            font-size: 12px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-top: 4px;
+            color: #fcf9f5;
         }
 
-        /* ----------------------------------------------------
-           3. VISTA DE CONTENIDO Y RESULTADOS
-        ---------------------------------------------------- */
         .content-box {
             margin-top: 10px;
-            padding: 20px;
+            padding: 16px;
             background: #fdfbf7;
             border-radius: 14px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
@@ -217,84 +270,86 @@
             line-height: 1.6;
         }
 
-        .content-box p, .content-box ul, .content-box li {
-            margin-top: 8px;
-            margin-bottom: 12px;
-        }
-
         .back-btn {
             background-color: #3b5998;
-            padding: 14px 18px;
-            font-size: 15px;
+            padding: 16px 18px;
+            font-size: 16px;
             font-weight: bold;
             border: none;
             color: white;
-            border-radius: 10px;
+            border-radius: 12px;
             cursor: pointer;
             display: block;
-            transition: background-color 0.2s;
-            text-decoration: none;
             text-align: center;
             margin-top: 20px;
             margin-bottom: 20px;
             width: 100%;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
         }
 
-        .back-btn:hover {
-            background-color: #2d4373;
-        }
-
-        .btn-otra-vez {
-            margin-top: 20px;
-            background-color: #27ae60;
-            color: white;
-            padding: 14px 16px;
-            border-radius: 10px;
+        .btn-album-navideno {
+            background: linear-gradient(135deg, #bc6c25, #dda15e);
+            color: #ffffff;
             border: none;
-            cursor: pointer;
+            border-radius: 12px;
+            padding: 14px 16px;
             font-size: 16px;
             font-weight: bold;
-            display: block;
-            width: 100%;
-            box-shadow: 0 3px 6px rgba(39, 174, 96, 0.2);
-        }
-
-        .btn-otra-vez:hover {
-            background-color: #219653;
-        }
-
-        .btn-descargar {
-            margin-top: 8px;
-            background-color: #3498db;
-            color: white;
-            padding: 8px 12px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: bold;
-            display: inline-block;
-            text-align: center;
             cursor: pointer;
-            border: none;
+            width: 100%;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 10px rgba(188, 108, 37, 0.25);
         }
 
-        .btn-descargar:hover {
-            background-color: #2980b9;
-        }
-
-        .section-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: #bc6c25;
+        .filtros-album {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-bottom: 14px;
-            display: block;
+        }
+
+        .filtro-btn {
+            background-color: #ffffff;
+            color: #2c3e50;
+            border: 1px solid #d4c4b5;
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filtro-btn.activo {
+            background-color: #2c3e50;
+            color: #ffffff;
+            border-color: #2c3e50;
+        }
+
+        .resumen-album {
+            font-size: 14px;
+            color: #555555;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .btn-ver-mas {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 16px;
+            box-shadow: 0 3px 8px rgba(39, 174, 96, 0.25);
         }
 
         .media-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 12px;
+            gap: 14px;
         }
 
         @media (min-width: 480px) {
@@ -312,37 +367,35 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.2s;
         }
 
         .media-card h4 {
             margin: 0 0 8px 0;
             font-size: 15px;
             color: #2c3e50;
-            line-height: 1.3;
         }
 
-        audio {
-            width: 100%;
-            height: 36px;
-            margin-top: 4px;
-        }
-
-        video, img {
+        audio, video {
             width: 100%;
             border-radius: 6px;
-            height: 140px;
+        }
+
+        img.thumb-galeria {
+            width: 100%;
+            height: 150px;
             object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
         }
 
-        /* Reorganizar controles de video para separar el volumen */
-        video::-webkit-media-controls-panel {
-            justify-content: space-around;
+        .tag-ampliar {
+            font-size: 13px;
+            color: #bc6c25;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 6px;
         }
 
-        /* ----------------------------------------------------
-           4. MODAL VISOR DE IMÁGENES INTERNO
-        ---------------------------------------------------- */
         #visorModal {
             display: none;
             position: fixed;
@@ -351,7 +404,7 @@
             top: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.9);
+            background-color: rgba(0, 0, 0, 0.92);
             justify-content: center;
             align-items: center;
             flex-direction: column;
@@ -360,10 +413,9 @@
 
         #visorModal img {
             max-width: 100%;
-            max-height: 80vh;
+            max-height: 75vh;
             border-radius: 8px;
             object-fit: contain;
-            height: auto;
         }
 
         .cerrar-visor {
@@ -371,16 +423,75 @@
             background-color: #e74c3c;
             color: white;
             border: none;
-            padding: 12px 24px;
+            padding: 14px 28px;
             font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        #modalSalida {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-salida-contenido {
+            background-color: #ffffff;
+            padding: 24px;
+            border-radius: 16px;
+            text-align: center;
+            max-width: 320px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border: 2px solid #bc6c25;
+        }
+
+        .modal-salida-titulo {
+            font-size: 20px;
+            color: #2c3e50;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .modal-salida-texto {
+            font-size: 15px;
+            color: #555555;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .btn-modal-cancelar {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            width: 100%;
+            margin-bottom: 8px;
         }
 
-        .cerrar-visor:hover {
-            background-color: #c0392b;
+        .btn-modal-salir {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
         }
     </style>
 </head>
@@ -388,24 +499,33 @@
 
     <div class="container">
 
-        <!-- ==========================================
-             0. VISTA INICIAL: PANTALLA DE BIENVENIDA
-             ========================================== -->
         <div id="pantallaBienvenida" class="welcome-screen">
             <img src="multimedia/imagenes/banner.jpeg" alt="Logo Club Otoñal" class="welcome-logo">
             <h1 class="welcome-title">Bienvenido</h1>
             <div class="welcome-subtitle">Ministerio Club Otoñal</div>
             <p class="welcome-text">
-                Un espacio dedicado a conectar, edificar y compartir la Palabra de Dios y nuestras actividades comunitarias.
+                Un espacio dedicado a conectar, edificar y compartir la Palabra de Dios y nuestras actividades.
             </p>
-            <button class="btn-ingresar" onclick="ingresarAlMenu()">Dar Clik Aquí Para Ingresar a la App ›</button>
+
+            <button id="btnInstalar" class="btn-instalar-app" onclick="instalarAplicacion()">
+                📲 1. Toca aquí para instalar
+            </button>
+
+            <button class="btn-ingresar" onclick="ingresarAlMenu()">
+                👉 2. Entrar al Menú Principal
+            </button>
+
+            <button id="btnVersiculo" class="btn-versiculo" onclick="pedirPermisoVersiculo()">
+                🔔 Activar Versículo del Día en mi teléfono
+            </button>
+            <div id="estadoVersiculo" class="estado-versiculo"></div>
+
+            <div class="nota-ayuda">
+                💡 <strong>Nota:</strong> Al instalar, busca el icono con nuestro escudo en la pantalla principal o escritorio de tu teléfono para abrirla más rápido la próxima vez.
+            </div>
         </div>
 
-        <!-- ==========================================
-             1. VISTA PRINCIPAL: MENÚ DE OPCIONES (OCULTO AL INICIO)
-             ========================================== -->
         <div id="vistaPrincipal" style="display: none;">
-            <!-- Banner Superior -->
             <div class="banner-header" style="background-image: url('multimedia/imagenes/banner.jpeg');">
                 <div class="logo-container">
                     <img src="multimedia/imagenes/banner.jpeg" alt="Club Otoñal">
@@ -416,88 +536,117 @@
                 </div>
             </div>
 
-            <!-- Menú en Cuadrícula de 9 Opciones -->
             <div id="menuPrincipal" class="menu-grid">
                 <button class="menu-btn" onclick="cargarTexto('proxima_actividad.html')">
                     📅 1. Próxima Actividad
-                    <span>Ver detalles ›</span>
+                    <span class="btn-indicador">👉 Toca para ver</span>
                 </button>
                 <button class="menu-btn" onclick="cargarTexto('colaborar.html')">
                     🤝 2. Cómo Colaborar
-                    <span>Ver detalles ›</span>
+                    <span class="btn-indicador">👉 Toca para ver</span>
                 </button>
                 <button class="menu-btn" onclick="cargarPalabraAliento()">
                     📖 3. Palabra Aliento
-                    <span>Leer versículo ›</span>
+                    <span class="btn-indicador">👉 Toca para leer</span>
                 </button>
                 <button class="menu-btn" onclick="cargarTexto('contacto.html')">
                     📞 4. Contactar Equipo
-                    <span>Ver números ›</span>
+                    <span class="btn-indicador">👉 Toca para ver</span>
                 </button>
                 <button class="menu-btn" onclick="cargarSeccion('audios')">
                     🎵 5. Audios / Canciones
-                    <span>Escuchar ›</span>
+                    <span class="btn-indicador">👉 Toca para escuchar</span>
                 </button>
                 <button class="menu-btn" onclick="cargarSeccion('imagenes')">
                     🖼️ 6. Galería Imágenes
-                    <span>Ver fotos ›</span>
+                    <span class="btn-indicador">👉 Toca para ver</span>
                 </button>
                 <button class="menu-btn" onclick="cargarSeccion('videos')">
                     🎬 7. Videos
-                    <span>Reproducir ›</span>
+                    <span class="btn-indicador">👉 Toca para ver</span>
                 </button>
                 <button class="menu-btn" onclick="cargarSeccion('documentos')">
                     📄 8. Documentos
-                    <span>Ver archivos ›</span>
+                    <span class="btn-indicador">👉 Toca para ver</span>
                 </button>
                 <button class="menu-btn" onclick="cargarTexto('donativos.html')">
                     ❤️ 9. Hacer Donativo
-                    <span>Información ›</span>
+                    <span class="btn-indicador">👉 Toca para ver</span>
                 </button>
             </div>
         </div>
 
-        <!-- ==========================================
-             2. VISTA INTERNA: CONTENIDO Y RESULTADOS
-             ========================================== -->
-        <div id="resultado" class="content-box" style="display: none;">
-            <!-- Aquí se cargará el contenido seleccionado -->
-        </div>
+        <div id="resultado" class="content-box" style="display: none;"></div>
 
-        <!-- Botón Volver -->
         <button id="btnVolver" class="back-btn" onclick="mostrarMenuPrincipal()" style="display: none;">← Volver al Menú Principal</button>
     </div>
 
-    <!-- VISOR DE IMÁGENES MODAL (INTERNO) -->
     <div id="visorModal" onclick="cerrarVisorImagen()">
         <img id="imagenAmpliada" src="" alt="Imagen Ampliada">
-        <button class="cerrar-visor" onclick="cerrarVisorImagen()">Cerrar Imagen</button>
+        <button class="cerrar-visor" onclick="cerrarVisorImagen()">✖ Cerrar Imagen</button>
+    </div>
+
+    <div id="modalSalida">
+        <div class="modal-salida-contenido">
+            <div class="modal-salida-titulo">Club Otoñal</div>
+            <div class="modal-salida-texto">¿Deseas salir de la aplicación?</div>
+            <button class="btn-modal-cancelar" onclick="cancelarSalida()">Seguir en la App</button>
+            <button class="btn-modal-salir" onclick="confirmarSalida()">Salir</button>
+        </div>
     </div>
 
     <script>
         let listaVersiculos = [];
-        let tiempoUltimoAtras = 0;
-        let visorAbierto = false;
+        let estadoActual = 'inicio';
+        let eventoInstalacion = null;
 
-        // Función para pasar de la Bienvenida al Menú Principal
+        // Estado del álbum Compartir Navideño
+        const LOTE_FOTOS = 20;
+        let filtroNavidenoActual = 'todas';
+        let cantidadMostradaNavideno = LOTE_FOTOS;
+        let fotosNavidenoFiltradas = [];
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js', { scope: '/Club-Oto-al-app/' });
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            eventoInstalacion = e;
+            const btnInstalar = document.getElementById('btnInstalar');
+            if (btnInstalar) {
+                btnInstalar.style.display = 'flex';
+            }
+        });
+
+        function instalarAplicacion() {
+            if (eventoInstalacion) {
+                eventoInstalacion.prompt();
+                eventoInstalacion.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        document.getElementById('btnInstalar').style.display = 'none';
+                        ingresarAlMenu();
+                    }
+                    eventoInstalacion = null;
+                });
+            }
+        }
+
         function ingresarAlMenu() {
             detenerTodoMultimedia();
             document.getElementById('pantallaBienvenida').style.display = 'none';
             document.getElementById('vistaPrincipal').style.display = 'block';
             window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            estadoActual = 'menu';
             history.pushState({ vista: 'menu' }, '');
         }
 
-        // Detener reproducción de todos los audios y videos
         function detenerTodoMultimedia() {
-            document.querySelectorAll('audio').forEach(audio => {
-                audio.pause();
-                audio.currentTime = 0;
-            });
-            document.querySelectorAll('video').forEach(video => {
-                video.pause();
-                video.currentTime = 0;
-            });
+            document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0; });
+            document.querySelectorAll('video').forEach(v => { v.pause(); v.currentTime = 0; });
         }
 
         async function cargarTexto(nombreArchivo) {
@@ -510,6 +659,8 @@
             caja.style.display = 'block';
             btnVolver.style.display = 'block';
             caja.innerHTML = "Cargando información...";
+
+            estadoActual = 'seccion';
             history.pushState({ vista: 'seccion' }, '');
 
             try {
@@ -518,11 +669,11 @@
                 const texto = await respuesta.text();
                 caja.innerHTML = texto;
             } catch (error) {
-                caja.innerHTML = `⚠️ Aviso: No se encontró el archivo textos/${nombreArchivo}.`;
+                caja.innerHTML = `⚠️ Aviso: No se pudo cargar el texto.`;
             }
         }
 
-        async function cargarPalabraAliento(esDelDia = false) {
+        async function cargarPalabraAliento() {
             detenerTodoMultimedia();
             const menu = document.getElementById('menuPrincipal');
             const caja = document.getElementById('resultado');
@@ -531,40 +682,33 @@
             menu.style.display = 'none';
             caja.style.display = 'block';
             btnVolver.style.display = 'block';
+
+            estadoActual = 'seccion';
             history.pushState({ vista: 'seccion' }, '');
 
             if (listaVersiculos.length === 0) {
                 caja.innerText = "Cargando palabra de aliento...";
                 try {
                     const respuesta = await fetch('textos/aliento.txt');
-                    if (!respuesta.ok) throw new Error("No se encontró el archivo aliento.txt");
                     const textoTotal = await respuesta.text();
                     listaVersiculos = textoTotal.split('\n').map(v => v.trim()).filter(v => v.length > 0);
                 } catch (error) {
-                    caja.innerHTML = `⚠️ Aviso: No se encontró el archivo <em>textos/aliento.txt</em>.`;
+                    caja.innerHTML = `⚠️ No se encontró el archivo de versículos.`;
                     return;
                 }
             }
 
-            if (listaVersiculos.length === 0) {
-                caja.innerText = "El archivo aliento.txt está vacío.";
-                return;
-            }
-
-            const indiceAleatorio = Math.floor(Math.random() * listaVersiculos.length);
-            const versiculoSeleccionado = `📖 <strong>PALABRA DE ALIENTO:</strong><br><br>"${listaVersiculos[indiceAleatorio]}"`;
-
-            caja.innerHTML = `<div style="font-size: 18px; line-height: 1.7;">${versiculoSeleccionado}</div>
-            <button class="btn-otra-vez" onclick="cargarPalabraAliento(false)">🔄 Ver otro versículo</button>`;
+            const indice = Math.floor(Math.random() * listaVersiculos.length);
+            caja.innerHTML = `<div style="font-size: 18px; line-height: 1.7;">📖 <strong>PALABRA DE ALIENTO:</strong><br><br>"${listaVersiculos[indice]}"</div>
+            <button class="back-btn" style="background-color:#27ae60;" onclick="cargarPalabraAliento()">🔄 Leer otro versículo</button>`;
         }
 
-        // CONTROL MULTIMEDIA
         const datosMultimedia = {
             audios: [
                 { nombre: "Aceite Fresco", archivo: "Aceite Fresco _ Yahweh Video Oficial Con Letra _ New Wine (320).mp3" },
                 { nombre: "Al que está sentado en el Trono", archivo: "Al que está sentado en el trono - Marcos Brunet Ft Lucas Conslie (Letras) (320).mp3" },
-                { nombre: "Ven Espíritu", archivo: "Barak - Ven Espíritu Santo (Video Lyric) (320).mp3" },    
-                { nombre: "Bienvenido Espíritu Santo", archivo: "Bienvenido Espíritu Santo Miel San Marcos  Letra. (320).mp3" }                    
+                { nombre: "Ven Espíritu", archivo: "Barak - Ven Espíritu Santo (Video Lyric) (320).mp3" },
+                { nombre: "Bienvenido Espíritu Santo", archivo: "Bienvenido Espíritu Santo Miel San Marcos  Letra. (320).mp3" }
             ],
             imagenes: [
                 { nombre: "Club Otoñal", archivo: "banner.jpeg" },
@@ -575,11 +719,174 @@
                 { nombre: "Explico Registro", archivo: "Explico Registro.mp4" }
             ],
             documentos: [
+                { nombre: "Informe Técnico del Proyecto", archivo: "Proyecto_APP.html", esPdf: false },
                 { nombre: "Conócete (PDF)", archivo: "Conócete.pdf", esPdf: true },
-                { nombre: "Guía Conócete", archivo: "guia_dones.html", esPdf: false },
-                { nombre: "Proyecto APP", archivo: "Proyecto_APP.html", esPdf: false }
+                { nombre: "Guía Conócete", archivo: "guia_dones.html", esPdf: false }
             ]
         };
+
+        const carpetasCompartirNavideno = [
+            {
+                carpeta: "a_comer_pues",
+                titulo: "A comer pues",
+                total: 18,
+                archivoFn: (n) => `a_comer_pues_(${n}).JPG`
+            },
+            {
+                carpeta: "alabando",
+                titulo: "Alabando",
+                total: 31,
+                archivoFn: (n) => n === 31 ? `alabando (31).jpg` : `alabando (${n}).JPG`
+            },
+            {
+                carpeta: "especiales",
+                titulo: "Especiales",
+                total: 9,
+                archivoFn: (n) => `especiales (${n}).JPG`
+            },
+            {
+                carpeta: "gaitas",
+                titulo: "Gaitas",
+                total: 10,
+                archivoFn: (n) => `gaitas (${n}).JPG`
+            },
+            {
+                carpeta: "la_bienvenida",
+                titulo: "La bienvenida",
+                total: 8,
+                archivoFn: (n) => `la_bienvenida (${n}).JPG`
+            },
+            {
+                carpeta: "mesas_llenas",
+                titulo: "Mesas llenas",
+                total: 6,
+                archivoFn: (n) => `mesas_llenas (${n}).JPG`
+            },
+            {
+                carpeta: "oracion_por_el_ministerio",
+                titulo: "Oración por el ministerio",
+                total: 1,
+                archivoFn: () => `oracion_por_el_ministerio.JPG`
+            },
+            {
+                carpeta: "otras",
+                titulo: "Otras",
+                total: 3,
+                archivoFn: (n) => `otras (${n}).JPG`
+            },
+            {
+                carpeta: "plato_navideno",
+                titulo: "Plato navideño",
+                total: 3,
+                archivoFn: (n) => `plato_navideno (${n}).JPG`
+            },
+            {
+                carpeta: "posando_paraban",
+                titulo: "Posando paraban",
+                total: 27,
+                archivoFn: (n) => `posando_paraban (${n}).JPG`
+            },
+            {
+                carpeta: "preparando_el_plato",
+                titulo: "Preparando el plato",
+                total: 14,
+                archivoFn: (n) => `preparando_el_plato (${n}).jpg`
+            },
+            {
+                carpeta: "sirviendo",
+                titulo: "Sirviendo",
+                total: 18,
+                archivoFn: (n) => `sirviendo (${n}).JPG`
+            }
+        ];
+
+        function construirListaNavideno(filtro = 'todas') {
+            const lista = [];
+            carpetasCompartirNavideno.forEach(grupo => {
+                if (filtro !== 'todas' && filtro !== grupo.carpeta) return;
+                for (let i = 1; i <= grupo.total; i++) {
+                    const nombreArchivo = grupo.archivoFn(i);
+                    lista.push({
+                        titulo: grupo.total === 1 ? grupo.titulo : `${grupo.titulo} (${i})`,
+                        ruta: `multimedia/imagenes/Compartir_Navideño/${grupo.carpeta}/${nombreArchivo}`
+                    });
+                }
+            });
+            return lista;
+        }
+
+        function abrirAlbumNavideno(filtro = 'todas') {
+            detenerTodoMultimedia();
+            const menu = document.getElementById('menuPrincipal');
+            const caja = document.getElementById('resultado');
+            const btnVolver = document.getElementById('btnVolver');
+
+            menu.style.display = 'none';
+            caja.style.display = 'block';
+            btnVolver.style.display = 'block';
+
+            if (estadoActual !== 'seccion') {
+                estadoActual = 'seccion';
+                history.pushState({ vista: 'seccion' }, '');
+            }
+
+            filtroNavidenoActual = filtro;
+            cantidadMostradaNavideno = LOTE_FOTOS;
+            fotosNavidenoFiltradas = construirListaNavideno(filtro);
+
+            renderizarAlbumNavideno();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderizarAlbumNavideno() {
+            const caja = document.getElementById('resultado');
+            const totalFotos = fotosNavidenoFiltradas.length;
+            const visibles = fotosNavidenoFiltradas.slice(0, cantidadMostradaNavideno);
+            const restantes = totalFotos - visibles.length;
+
+            let botonesFiltro = `
+                <button class="filtro-btn ${filtroNavidenoActual === 'todas' ? 'activo' : ''}" onclick="abrirAlbumNavideno('todas')">
+                    Todas (${construirListaNavideno('todas').length})
+                </button>
+            `;
+
+            carpetasCompartirNavideno.forEach(grupo => {
+                const activo = filtroNavidenoActual === grupo.carpeta ? 'activo' : '';
+                botonesFiltro += `
+                    <button class="filtro-btn ${activo}" onclick="abrirAlbumNavideno('${grupo.carpeta}')">
+                        ${grupo.titulo} (${grupo.total})
+                    </button>
+                `;
+            });
+
+            let tarjetasHtml = '';
+            visibles.forEach(foto => {
+                tarjetasHtml += `
+                    <div class="media-card">
+                        <h4>${foto.titulo}</h4>
+                        <img src="${foto.ruta}" alt="${foto.titulo}" class="thumb-galeria" loading="lazy" onclick="abrirVisorImagen('${foto.ruta}')">
+                        <div class="tag-ampliar">🔍 Toca la imagen para ampliar</div>
+                    </div>
+                `;
+            });
+
+            const btnVerMasHtml = restantes > 0
+                ? `<button class="btn-ver-mas" onclick="cargarMasFotosNavideno()">➕ Ver más fotos (quedan ${restantes})</button>`
+                : '';
+
+            caja.innerHTML = `
+                <h3 style="margin: 0 0 10px 0; color: #2c3e50;">🎄 Álbum: Compartir Navideño</h3>
+                <div class="filtros-album">${botonesFiltro}</div>
+                <div class="resumen-album">Mostrando ${visibles.length} de ${totalFotos} fotos</div>
+                <div class="media-grid">${tarjetasHtml}</div>
+                ${btnVerMasHtml}
+            `;
+        }
+
+        function cargarMasFotosNavideno() {
+            cantidadMostradaNavideno += LOTE_FOTOS;
+            renderizarAlbumNavideno();
+        }
 
         function cargarSeccion(tipo) {
             detenerTodoMultimedia();
@@ -590,150 +897,203 @@
             menu.style.display = 'none';
             caja.style.display = 'block';
             btnVolver.style.display = 'block';
+
+            estadoActual = 'seccion';
             history.pushState({ vista: 'seccion' }, '');
 
-            let tituloSeccion = "";
-            let htmlContenido = `<div class="media-grid">`;
+            let html = '';
 
-            if (tipo === 'audios') {
-                tituloSeccion = "🎵 Audios y Canciones";
-                if (datosMultimedia.audios.length === 0) {
-                    htmlContenido = `<p style="font-size:13px; color:#7f8c8d;">No hay audios disponibles.</p>`;
-                } else {
-                    datosMultimedia.audios.forEach(item => {
-                        htmlContenido += `
-                        <div class="media-card">
-                            <h4>${item.nombre}</h4>
-                            <audio controls>
-                                <source src="multimedia/audios/${item.archivo}" type="audio/mpeg">
-                                Tu navegador no soporta el audio.
-                            </audio>
-                        </div>`;
-                    });
-                }
-            } else if (tipo === 'imagenes') {
-                tituloSeccion = "🖼️ Galería de Imágenes";
-                if (datosMultimedia.imagenes.length === 0) {
-                    htmlContenido = `<p style="font-size:13px; color:#7f8c8d;">No hay imágenes disponibles.</p>`;
-                } else {
-                    datosMultimedia.imagenes.forEach(item => {
-                        htmlContenido += `
-                        <div class="media-card">
-                            <h4>${item.nombre}</h4>
-                            <img src="multimedia/imagenes/${item.archivo}" alt="${item.nombre}" style="cursor: pointer;" onclick="abrirVisorImagen('multimedia/imagenes/${item.archivo}')">
-                            <button class="btn-descargar" onclick="abrirVisorImagen('multimedia/imagenes/${item.archivo}')">🔍 Ver Imagen Completa</button>
-                        </div>`;
-                    });
-                }
-            } else if (tipo === 'videos') {
-                tituloSeccion = "🎬 Videos";
-                if (datosMultimedia.videos.length === 0) {
-                    htmlContenido = `<p style="font-size:13px; color:#7f8c8d;">No hay videos disponibles.</p>`;
-                } else {
-                    datosMultimedia.videos.forEach(item => {
-                        htmlContenido += `
-                        <div class="media-card">
-                            <h4>${item.nombre}</h4>
-                            <video controls>
-                                <source src="multimedia/videos/${item.archivo}" type="video/mp4">
-                                Tu navegador no soporta el video.
-                            </video>
-                        </div>`;
-                    });
-                }
-            } else if (tipo === 'documentos') {
-                tituloSeccion = "📄 Documentos";
-                if (datosMultimedia.documentos.length === 0) {
-                    htmlContenido = `<p style="font-size:13px; color:#7f8c8d;">No hay documentos disponibles.</p>`;
-                } else {
-                    datosMultimedia.documentos.forEach(item => {
-                        const esDownload = item.esPdf ? 'download' : '';
-                        const btnTexto = item.esPdf ? '📥 Abrir / Descargar PDF' : '📖 Abrir Guía Completa';
-                        htmlContenido += `
-                        <div class="media-card">
-                            <h4>📄 ${item.nombre}</h4>
-                            <a href="multimedia/documentos/${item.archivo}" target="_blank" ${esDownload} class="btn-descargar">${btnTexto}</a>
-                        </div>`;
-                    });
-                }
+            if (tipo === 'imagenes') {
+                html += `
+                    <button class="btn-album-navideno" onclick="abrirAlbumNavideno('todas')">
+                        🎄 Ver Álbum Compartir Navideño (189 fotos)
+                    </button>
+                `;
             }
 
-            htmlContenido += `</div>`;
-            caja.innerHTML = `<span class="section-title">${tituloSeccion}</span>` + htmlContenido;
+            html += `<div class="media-grid">`;
+
+            if (tipo === 'audios') {
+                datosMultimedia.audios.forEach(item => {
+                    html += `<div class="media-card"><h4>${item.nombre}</h4><audio controls><source src="multimedia/audios/${item.archivo}" type="audio/mpeg"></audio></div>`;
+                });
+            } else if (tipo === 'imagenes') {
+                datosMultimedia.imagenes.forEach(item => {
+                    html += `
+                    <div class="media-card">
+                        <h4>${item.nombre}</h4>
+                        <img src="multimedia/imagenes/${item.archivo}" class="thumb-galeria" onclick="abrirVisorImagen('multimedia/imagenes/${item.archivo}')">
+                        <div class="tag-ampliar">🔍 Toca la imagen para ampliar</div>
+                    </div>`;
+                });
+            } else if (tipo === 'videos') {
+                datosMultimedia.videos.forEach(item => {
+                    html += `<div class="media-card"><h4>${item.nombre}</h4><video controls><source src="multimedia/videos/${item.archivo}" type="video/mp4"></video></div>`;
+                });
+            } else if (tipo === 'documentos') {
+                datosMultimedia.documentos.forEach(item => {
+                    const target = item.esPdf ? 'target="_blank"' : '';
+                    html += `
+                    <div class="media-card" style="padding: 0; overflow: hidden; border: 1px solid #dcd1c4; background-color: #ffffff;">
+                        <a href="multimedia/documentos/${item.archivo}" ${target} style="display: block; background: linear-gradient(135deg, #2c3e50, #34495e); color: #ffffff; text-decoration: none; padding: 18px 16px; font-size: 18px; font-weight: bold; text-align: center; border-bottom: 3px solid #bc6c25;">
+                            📄 ${item.nombre}
+                        </a>
+                        <div style="padding: 10px; text-align: center; font-size: 13px; font-weight: 600; color: #bc6c25; background-color: #fdfbf7;">
+                            👉 Toca el título arriba para abrir este documento
+                        </div>
+                    </div>`;
+                });
+            }
+
+            html += `</div>`;
+            caja.innerHTML = html;
         }
 
-        // Funciones para el Visor Interno de Imágenes
-        function abrirVisorImagen(rutaImagen) {
-            document.getElementById('imagenAmpliada').src = rutaImagen;
+        function abrirVisorImagen(ruta) {
+            document.getElementById('imagenAmpliada').src = ruta;
             document.getElementById('visorModal').style.display = 'flex';
-            visorAbierto = true;
+            estadoActual = 'visor';
             history.pushState({ vista: 'visor' }, '');
         }
 
         function cerrarVisorImagen() {
-            if (visorAbierto) {
-                visorAbierto = false;
-                document.getElementById('visorModal').style.display = 'none';
-                document.getElementById('imagenAmpliada').src = '';
-                // Si el usuario cerró el visor con el botón, limpiamos el estado extra del historial
-                history.back();
+            document.getElementById('visorModal').style.display = 'none';
+            document.getElementById('imagenAmpliada').src = '';
+            if (estadoActual === 'visor') {
+                estadoActual = 'seccion';
             }
         }
 
         function mostrarMenuPrincipal() {
             detenerTodoMultimedia();
-            const menu = document.getElementById('menuPrincipal');
-            const caja = document.getElementById('resultado');
-            const btnVolver = document.getElementById('btnVolver');
-
-            menu.style.display = 'grid';
-            caja.style.display = 'none';
-            btnVolver.style.display = 'none';
+            document.getElementById('menuPrincipal').style.display = 'grid';
+            document.getElementById('resultado').style.display = 'none';
+            document.getElementById('btnVolver').style.display = 'none';
+            estadoActual = 'menu';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // CONTROL DEL BOTÓN ATRÁS DEL TELÉFONO
-        window.addEventListener('popstate', function (event) {
-            const visorModal = document.getElementById('visorModal');
-            const cajaResultado = document.getElementById('resultado');
-            const vistaPrincipal = document.getElementById('vistaPrincipal');
+        function abrirModalSalida() {
+            const modal = document.getElementById('modalSalida');
+            if (!modal) return;
+            const textoModal = modal.querySelector('.modal-salida-texto');
+            const btnSalir = modal.querySelector('.btn-modal-salir');
+            const btnCancelar = modal.querySelector('.btn-modal-cancelar');
 
-            // Si el visor de imágenes estaba abierto, ciérralo y mantén la app abierta
-            if (visorModal && visorModal.style.display === 'flex') {
-                visorModal.style.display = 'none';
-                document.getElementById('imagenAmpliada').src = '';
-                visorAbierto = false;
-                history.pushState({ vista: 'seccion' }, '');
+            if (textoModal) textoModal.textContent = '¿Deseas salir de la aplicación?';
+            if (btnSalir) btnSalir.style.display = 'block';
+            if (btnCancelar) btnCancelar.textContent = 'Seguir en la App';
+            modal.style.display = 'flex';
+        }
+
+        window.addEventListener('popstate', function () {
+            if (estadoActual === 'visor') {
+                cerrarVisorImagen();
                 return;
             }
 
-            // Si estamos viendo una sección interna o un resultado
-            if (cajaResultado && cajaResultado.style.display === 'block') {
+            if (estadoActual === 'seccion') {
                 mostrarMenuPrincipal();
+                return;
+            }
+
+            if (estadoActual === 'menu') {
                 history.pushState({ vista: 'menu' }, '');
-            } else if (vistaPrincipal && vistaPrincipal.style.display === 'block') {
-                const ahora = new Date().getTime();
-                if (ahora - tiempoUltimoAtras < 2000) {
-                    history.back();
-                } else {
-                    tiempoUltimoAtras = ahora;
-                    history.pushState({ vista: 'menu' }, '');
-                    alert("Presiona de nuevo 'Atrás' para salir de la aplicación.");
-                }
+                abrirModalSalida();
             }
         });
-    </script>
 
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function() {
-          navigator.serviceWorker.register('sw.js').then(function(registration) {
-            console.log('ServiceWorker registrado con éxito: ', registration.scope);
-          }, function(err) {
-            console.log('Fallo el registro del ServiceWorker: ', err);
-          });
-        });
-      }
+        function cancelarSalida() {
+            document.getElementById('modalSalida').style.display = 'none';
+        }
+
+        function confirmarSalida() {
+            const modal = document.getElementById('modalSalida');
+            const textoModal = modal ? modal.querySelector('.modal-salida-texto') : null;
+            const btnSalir = modal ? modal.querySelector('.btn-modal-salir') : null;
+            const btnCancelar = modal ? modal.querySelector('.btn-modal-cancelar') : null;
+
+            try {
+                window.close();
+            } catch (e) {}
+
+            if (textoModal) {
+                textoModal.innerHTML = 'Tu navegador no permite cerrar la ventana automáticamente.<br><br>Usa el botón <strong>Atrás</strong> o <strong>Inicio</strong> de tu teléfono, o desliza la app desde recientes para cerrarla.';
+            }
+            if (btnSalir) {
+                btnSalir.style.display = 'none';
+            }
+            if (btnCancelar) {
+                btnCancelar.textContent = 'Entendido, seguir aquí';
+            }
+        }
+
+        async function pedirPermisoVersiculo() {
+            const divEstado = document.getElementById('estadoVersiculo');
+            if (divEstado) {
+                divEstado.style.display = 'block';
+                divEstado.style.fontSize = '13px';
+                divEstado.style.marginTop = '8px';
+                divEstado.style.color = '#2c3e50';
+                divEstado.textContent = 'Conectando con notificaciones...';
+            }
+
+            try {
+                if (!('Notification' in window)) {
+                    if (divEstado) divEstado.textContent = 'Este navegador no soporta notificaciones.';
+                    return;
+                }
+
+                if (Notification.permission === 'denied') {
+                    if (divEstado) divEstado.textContent = 'Notificaciones desactivadas en el navegador.';
+                    return;
+                }
+
+                window.OneSignalDeferred = window.OneSignalDeferred || [];
+                OneSignalDeferred.push(async function(OneSignal) {
+                    try {
+                        if (Notification.permission !== 'granted') {
+                            await OneSignal.Notifications.requestPermission();
+                        }
+
+                        await OneSignal.User.PushSubscription.optIn();
+
+                        let id = OneSignal.User.PushSubscription.id;
+                        let token = OneSignal.User.PushSubscription.token;
+                        let intentos = 0;
+
+                        while (!id && !token && intentos < 10) {
+                            await new Promise(r => setTimeout(r, 1000));
+                            id = OneSignal.User.PushSubscription.id;
+                            token = OneSignal.User.PushSubscription.token;
+                            intentos++;
+                        }
+
+                        if (divEstado) {
+                            if (id || token) {
+                                divEstado.style.color = '#27ae60';
+                                divEstado.textContent = id
+                                    ? 'Listo. Suscrito ID: ' + id.slice(0, 8) + '...'
+                                    : 'Listo. Token activo.';
+                            } else {
+                                divEstado.style.color = '#c0392b';
+                                divEstado.textContent = 'Permiso dado, pero sin token en este dispositivo.';
+                            }
+                        }
+                    } catch (e) {
+                        if (divEstado) {
+                            divEstado.style.color = '#c0392b';
+                            divEstado.textContent = 'Error OneSignal: ' + (e.message || e);
+                        }
+                    }
+                });
+            } catch (err) {
+                if (divEstado) {
+                    divEstado.style.color = '#c0392b';
+                    divEstado.textContent = 'Error: ' + (err.message || err);
+                }
+            }
+        }
     </script>
 </body>
 </html>
