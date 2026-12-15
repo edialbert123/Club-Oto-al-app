@@ -640,6 +640,7 @@
         let listaVersiculos = [];
         let estadoActual = 'inicio';
         let eventoInstalacion = null;
+        let instalacionSolicitada = false;
 
         // Estado del álbum Compartir Navideño
         const LOTE_FOTOS = 20;
@@ -682,17 +683,23 @@
             if (btnInstalar) {
                 btnInstalar.style.display = 'none';
             }
-            mostrarAvisoInstalacion();
+            if (instalacionSolicitada) {
+                instalacionSolicitada = false;
+                mostrarAvisoInstalacion();
+            }
         });
 
         function instalarAplicacion() {
             if (eventoInstalacion) {
+                instalacionSolicitada = true;
                 eventoInstalacion.prompt();
                 eventoInstalacion.userChoice.then((choiceResult) => {
                     if (choiceResult.outcome === 'accepted') {
-                        document.getElementById('btnInstalar').style.display = 'none';
+                        const btnInstalar = document.getElementById('btnInstalar');
+                        if (btnInstalar) btnInstalar.style.display = 'none';
                         ingresarAlMenu();
-                        mostrarAvisoInstalacion();
+                    } else {
+                        instalacionSolicitada = false;
                     }
                     eventoInstalacion = null;
                 });
