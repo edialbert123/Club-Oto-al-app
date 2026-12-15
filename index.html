@@ -174,6 +174,38 @@
             line-height: 1.4;
         }
 
+        .aviso-instalacion-listo {
+            display: none;
+            background-color: #eafaf1;
+            border: 2px solid #27ae60;
+            color: #1e4620;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.15);
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .aviso-instalacion-titulo {
+            font-weight: 700;
+            font-size: 15px;
+            color: #1e8449;
+            margin-bottom: 4px;
+        }
+
+        .btn-cerrar-aviso {
+            margin-top: 10px;
+            background-color: #27ae60;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
         .banner-header {
             display: flex;
             align-items: center;
@@ -527,6 +559,14 @@
         </div>
 
         <div id="vistaPrincipal" style="display: none;">
+            <div id="avisoInstalacionListo" class="aviso-instalacion-listo">
+                <div class="aviso-instalacion-titulo">✅ ¡Aplicación instalada con éxito!</div>
+                <div>
+                    Ya quedó guardada en tu teléfono. Cuando desaparezca el aviso o la flechita de descarga, busca el ícono de <strong>Club Otoñal</strong> en tu <strong>pantalla de inicio</strong> o en tu <strong>lista de aplicaciones</strong>.
+                </div>
+                <button type="button" class="btn-cerrar-aviso" onclick="ocultarAvisoInstalacion()">Entendido</button>
+            </div>
+
             <div class="banner-header" style="background-image: url('multimedia/imagenes/banner.jpeg');">
                 <div class="logo-container">
                     <img src="multimedia/imagenes/banner.jpeg" alt="Club Otoñal">
@@ -622,6 +662,29 @@
             }
         });
 
+        function mostrarAvisoInstalacion() {
+            const aviso = document.getElementById('avisoInstalacionListo');
+            if (aviso) {
+                aviso.style.display = 'block';
+            }
+        }
+
+        function ocultarAvisoInstalacion() {
+            const aviso = document.getElementById('avisoInstalacionListo');
+            if (aviso) {
+                aviso.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            eventoInstalacion = null;
+            const btnInstalar = document.getElementById('btnInstalar');
+            if (btnInstalar) {
+                btnInstalar.style.display = 'none';
+            }
+            mostrarAvisoInstalacion();
+        });
+
         function instalarAplicacion() {
             if (eventoInstalacion) {
                 eventoInstalacion.prompt();
@@ -629,6 +692,7 @@
                     if (choiceResult.outcome === 'accepted') {
                         document.getElementById('btnInstalar').style.display = 'none';
                         ingresarAlMenu();
+                        mostrarAvisoInstalacion();
                     }
                     eventoInstalacion = null;
                 });
